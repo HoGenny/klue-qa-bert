@@ -1,0 +1,11 @@
+.DS_Store
+.env
+.env.*
+.gradio/
+__pycache__/
+*.py[cod]
+*.log
+notebooks/.ipynb_checkpoints/
+venv/
+.venv/
+models/
