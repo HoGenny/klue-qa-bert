@@ -1,132 +1,86 @@
-# KLUE QA Gradio App 🧠📘
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/cover-dark.webp" /><img src="docs/cover-light.webp" width="100%" alt="KLUE 기반 질문응답 시스템: 지문과 질문을 입력하면 정답(세종대왕)을 찾아 주는 Gradio 데모 화면" /></picture>
 
-KLUE 기반 **Extractive Question Answering(질의응답)** 모델을 Gradio 웹 UI로 로컬에서 실행하는 프로젝트입니다.  
-지문(Context)과 질문(Question)을 입력하면, 모델이 **지문 안에서** 정답 스팬을 찾아 반환합니다.
+**지문과 질문을 넣으면 지문 안에서 답의 위치를 찾아 주는 한국어 질의응답 모델입니다.**
 
-> ✅ 모델 가중치는 용량 문제로 GitHub에 포함하지 않습니다.  
-> 기본적으로 Hugging Face에서 자동 다운로드(또는 로컬 `models/` 우선 사용) 방식으로 운용하는 것을 권장합니다.
+> 2024.05 ~ 2024.06 · 개인 프로젝트 · 자연어처리 수업 기말 프로젝트
 
----
+`klue/bert-base`를 KLUE-MRC 데이터로 파인튜닝한 추출형(Extractive) 질의응답 모델을 Gradio 웹 화면에서 실행합니다. 데이터 전처리부터 학습, 데모까지 혼자 구현했습니다.
 
-## ✨ Features
+모델 가중치는 용량 때문에 저장소에 넣지 않았습니다. 실행하면 Hugging Face에서 자동으로 받습니다.
 
-- 🔎 **지문 기반 정답 추출** (Extractive QA)
-- 🖥️ **Gradio 웹 UI**로 간단 실행
-- 📦 로컬 모델 우선 로드 → 없으면 **Hugging Face 자동 다운로드** (선택 적용)
-- 🧪 `notebooks/`로 실험/훈련 히스토리 관리
+## 주요 기능
 
----
+- **지문 기반 정답 추출:** 지문 안에서 질문에 맞는 구간을 찾아 답으로 돌려줍니다.
+- **Gradio 웹 화면:** 지문과 질문을 입력하는 간단한 데모를 로컬에서 띄웁니다.
+- **모델 불러오기:** 로컬 `models/` 폴더에 모델이 있으면 먼저 쓰고, 없으면 Hugging Face에서 받습니다.
+- **실험 기록:** 학습과 실험 과정을 `notebooks/`에 남겨 두었습니다.
 
-## 🗂️ Project Structure
+## 기술 스택
 
-```
-.
-├── src/                 # Gradio 앱 진입점 (src/app.py)
-├── models/              # 로컬 모델 가중치(깃 무시)
-│   └── klue_qa_model/   # (옵션) 로컬 모델 폴더
-├── notebooks/           # 실험/훈련 노트북
-├── requirements.txt     # 필수 패키지
-└── .gitignore
-```
+| 구분 | 사용 기술 |
+| :--- | :--- |
+| 언어 | Python 3.10 이상 |
+| 모델 | `klue/bert-base`, Hugging Face Transformers, PyTorch |
+| 데이터 | KLUE-MRC (`klue/klue`) |
+| 데모 | Gradio |
 
----
+## 실행 방법
 
-## ✅ Requirements
+1. **가상환경 만들기**
 
-- Python **3.10+**
-- (권장) 가상환경 사용
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate        # Windows: .\.venv\Scripts\Activate.ps1
+   ```
 
----
+2. **패키지 설치**
 
-## ⚙️ Setup
+   ```bash
+   python -m pip install -U pip
+   python -m pip install -r requirements.txt
+   ```
 
-### 1) Create & Activate venv
+3. **실행**
 
-**macOS / Linux**
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+   ```bash
+   python src/app.py
+   ```
 
-**Windows (PowerShell)**
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
+   터미널에 나오는 주소(기본 `http://127.0.0.1:7860`)를 브라우저로 엽니다. 처음 실행할 때는 모델을 받느라 시간이 조금 걸립니다.
 
-### 2) Install Dependencies
-```bash
-python -m pip install -U pip
-python -m pip install -r requirements.txt
-```
+**예시**
 
----
+- 질문: 한글은 누가 만들었나요?
+- 지문: … 세종대왕이 훈민정음을 창제 …
+- 출력: 세종대왕
 
-## 🧠 Model
+## 폴더 구조
 
-### Option A) Hugging Face에서 자동 다운로드 (추천)
-`src/app.py`에서 모델 ID를 설정해두면, 로컬에 모델이 없어도 실행 시 자동으로 다운로드됩니다.
-
-- HF Model ID: `HoGeeny/klue-qa-model`
-
-> ⚠️ 처음 실행할 때는 모델 다운로드로 인해 시간이 조금 걸릴 수 있습니다.
-
-### Option B) 로컬 모델 사용
-로컬에 모델을 직접 두고 싶다면 아래 경로에 배치하세요(이 경우 로컬 모델이 우선 적용됩니다).
-
-```
-models/klue_qa_model/
+```text
+klue-qa-bert/
+├── src/app.py           # Gradio 앱
+├── models/              # 로컬 모델 가중치 (git에서 제외)
+│   └── klue_qa_model/
+├── notebooks/           # 학습·실험 노트북
+└── requirements.txt
 ```
 
-일반적으로 아래 파일들이 포함되어야 합니다:
-- `config.json`
-- `pytorch_model.bin` 또는 `model.safetensors`
-- `tokenizer.json` (또는 vocab/merges 등 토크나이저 파일)
+## 모델
 
----
+- **Hugging Face (기본):** `src/app.py`에 설정된 모델 ID `HoGeeny/klue-qa-model`을 실행할 때 자동으로 받습니다.
+- **로컬 모델:** `models/klue_qa_model/`에 `config.json`, `pytorch_model.bin` 또는 `model.safetensors`, 토크나이저 파일을 두면 이 모델을 먼저 씁니다.
+- 지문 안에서만 답을 찾는 방식이라, 지문에 없는 답은 낼 수 없습니다.
+- 토크나이저 설정(`max_length=512`)보다 긴 지문은 뒷부분이 잘릴 수 있습니다.
 
-## ▶️ Run
+## 문제 해결
 
-```bash
-python src/app.py
-```
+| 증상 | 해결 |
+| :--- | :--- |
+| `ModuleNotFoundError: gradio` | `python -m pip install -r requirements.txt` |
+| 모델 로드 오류 (`config.json` 없음 등) | `models/klue_qa_model/` 파일 구성이나 Hugging Face 모델 ID 확인 |
+| 포트 충돌 | `src/app.py`에서 `launch(server_port=7861)`처럼 다른 포트로 변경 |
 
-실행 후 터미널에 표시되는 로컬 주소(기본: `http://127.0.0.1:7860`)를 브라우저에서 열면 됩니다.
+## 참고
 
----
-
-## 🧪 Example
-
-- **질문:** 한글은 누가 만들었나요?  
-- **지문:** ... 세종대왕이 훈민정음을 창제 ...  
-- **출력:** ✅ 정답: 세종대왕
-
----
-
-## 🧯 Troubleshooting
-
-- `ModuleNotFoundError: gradio`
-  ```bash
-  python -m pip install -r requirements.txt
-  ```
-
-- 모델 로드 에러(`config.json` 없음 등)
-  - `models/klue_qa_model/` 경로/파일 구성 확인
-  - HF 모델 ID가 올바른지 확인
-
-- 포트 충돌
-  - `src/app.py`에서 `launch(server_port=7861)`로 변경
-
----
-
-## 📌 Notes
-
-- 본 모델은 **지문 안에서만** 정답을 찾는 Extractive QA 방식입니다.
-- 긴 지문은 토크나이저 설정에 따라 일부가 잘릴 수 있습니다(`max_length=512`).
-
----
-
-## 📄 License & Attribution
-
-- Base model: `klue/bert-base`
-- Dataset: `klue/klue` (KLUE-MRC)
+- 베이스 모델: [`klue/bert-base`](https://huggingface.co/klue/bert-base)
+- 데이터셋: [`klue/klue`](https://huggingface.co/datasets/klue/klue) (KLUE-MRC)
