@@ -4,7 +4,7 @@
 
 > 2024.05 ~ 2024.06 · 개인 프로젝트 · 자연어처리 수업 기말 프로젝트
 
-`klue/bert-base`를 KLUE-MRC 데이터로 파인튜닝한 추출형(Extractive) 질의응답 모델을 Gradio 웹 화면에서 실행합니다. 데이터 전처리부터 학습, 데모까지 혼자 구현했습니다.
+한국어 BERT(`beomi/kcbert-base`)를 KLUE-MRC 데이터로 파인튜닝한 추출형(Extractive) 질의응답 모델을 Gradio 웹 화면에서 실행합니다. 데이터 전처리부터 학습, 데모까지 혼자 구현했습니다.
 
 모델 가중치는 용량 때문에 저장소에 넣지 않았습니다. 실행하면 Hugging Face에서 자동으로 받습니다.
 
@@ -20,8 +20,9 @@
 | 구분 | 사용 기술 |
 | :--- | :--- |
 | 언어 | Python 3.10 이상 |
-| 모델 | `klue/bert-base`, Hugging Face Transformers, PyTorch |
-| 데이터 | KLUE-MRC (`klue/klue`) |
+| 모델 | `beomi/kcbert-base`, Hugging Face Transformers, PyTorch |
+| 데이터 | KLUE-MRC v1.1 (학습 17,554개, 검증 5,841개 질문) |
+| 학습 환경 | Google Colab GPU, fp16 |
 | 데모 | Gradio |
 
 ## 실행 방법
@@ -65,6 +66,21 @@ klue-qa-bert/
 └── requirements.txt
 ```
 
+## 학습
+
+`notebooks/전체소스.ipynb`에 전처리부터 학습까지 전체 과정이 있습니다.
+
+- **긴 지문 나누기:** 질문은 그대로 두고 지문만 300토큰씩, 128토큰을 겹쳐 가며 잘랐습니다. 답이 없는 조각은 시작·끝을 `[CLS]` 토큰으로 두어 학습합니다.
+- **설정:** Hugging Face `Trainer`, 학습률 5e-5, 배치 16, 3 epoch, fp16 (Colab GPU에서 약 15분)
+
+| Epoch | 학습 손실 | 검증 손실 |
+| :---: | :---: | :---: |
+| 1 | 1.0713 | **1.1480** |
+| 2 | 0.5584 | 1.4086 |
+| 3 | 0.1896 | 2.0765 |
+
+검증 손실이 2 epoch부터 늘어 과적합이 생겼습니다. `load_best_model_at_end`로 검증 손실이 가장 낮은 1 epoch 모델을 최종 모델로 저장했습니다.
+
 ## 모델
 
 - **Hugging Face (기본):** `src/app.py`에 설정된 모델 ID `HoGeeny/klue-qa-model`을 실행할 때 자동으로 받습니다.
@@ -82,5 +98,5 @@ klue-qa-bert/
 
 ## 참고
 
-- 베이스 모델: [`klue/bert-base`](https://huggingface.co/klue/bert-base)
+- 베이스 모델: [`beomi/kcbert-base`](https://huggingface.co/beomi/kcbert-base)
 - 데이터셋: [`klue/klue`](https://huggingface.co/datasets/klue/klue) (KLUE-MRC)
